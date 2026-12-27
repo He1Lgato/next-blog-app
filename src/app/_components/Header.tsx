@@ -21,12 +21,12 @@ const Header: React.FC = () => {
 
   return (
     <header>
-      <div className="bg-slate-800 py-2">
+      <div className="bg-[#D2B48C] py-2">
         <div
           className={cn(
             "mx-4 max-w-2xl md:mx-auto",
             "flex items-center justify-between",
-            "text-lg font-bold text-white",
+            "text-lg font-bold text-gray-800",
           )}
         >
           <div>

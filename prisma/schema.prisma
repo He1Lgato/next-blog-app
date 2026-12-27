@@ -16,32 +16,55 @@ datasource db {
 
 // 投稿記事テーブル
 model Post {
-  id             String @id @default(uuid())
-  title          String
-  content        String
-  coverImageURL  String   @map("coverImageURL")
-  coverImageKey  String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  categories     PostCategory[]
+  id            String         @id @default(uuid())
+  title         String
+  content       String
+  coverImageURL String         @map("coverImageURL")
+  coverImageKey String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  categories    PostCategory[]
+}
+
+model Draft {
+  id            String          @id @default(uuid())
+  name          String
+  title         String
+  content       String
+  coverImageURL String?
+  coverImageKey String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  categories    DraftCategory[]
 }
 
 // カテゴリテーブル
 model Category {
-  id         String @id @default(uuid())
-  name       String @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  posts      PostCategory[]
+  id        String          @id @default(uuid())
+  name      String          @unique
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  posts     PostCategory[]
+  drafts    DraftCategory[]
 }
 
 // 投稿記事とカテゴリを紐づける中間テーブル
 model PostCategory {
-  id          String @id @default(uuid())
-  postId      String
-  categoryId  String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  postId     String
+  categoryId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model DraftCategory {
+  id         String   @id @default(uuid())
+  draftId    String
+  categoryId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  draft      Draft    @relation(fields: [draftId], references: [id], onDelete: Cascade)
 }

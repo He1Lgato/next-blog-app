@@ -11,6 +11,19 @@ type RequestBody = {
   categoryIds: string[];
 };
 
+type DeleteRequestBody = {
+  ids: string[];
+};
+
+const isDeleteRequestBody = (value: unknown): value is DeleteRequestBody =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  "ids" in value &&
+  Array.isArray(value.ids) &&
+  value.ids.length > 0 &&
+  value.ids.every((id) => typeof id === "string");
+
 export const POST = async (req: NextRequest) => {
   try {
     const requestBody: RequestBody = await req.json();
@@ -66,3 +79,45 @@ export const POST = async (req: NextRequest) => {
     );
   }
 };
+
+export async function DELETE(request: Request) {
+  const authError = await requireAdmin(request);
+  if (authError) return authError;
+
+  let requestBody: unknown;
+  try {
+    requestBody = await request.json();
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { error: "リクエストボディをJSON形式で指定してください" },
+        { status: 400 },
+      );
+    }
+    console.error(error);
+    return NextResponse.json(
+      { error: "投稿記事の削除に失敗しました" },
+      { status: 500 },
+    );
+  }
+
+  if (!isDeleteRequestBody(requestBody)) {
+    return NextResponse.json(
+      { error: "削除する投稿記事を選択してください" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const result = await prisma.post.deleteMany({
+      where: { id: { in: requestBody.ids } },
+    });
+    return NextResponse.json({ deletedCount: result.count });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { error: "投稿記事の削除に失敗しました" },
+      { status: 500 },
+    );
+  }
+}
